@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/student-layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/student-layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/student-layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <h2 class="mb-4">My Profile</h2>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card mb-4">
+                            <div class="card-header bg-white">
+                                <i class="bi bi-person-lines-fill me-1"></i> Library Member Information
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-3 fw-bold">Full Name:</div>
+                                    <div class="col-md-9" th:text="|${profile.firstName} ${profile.lastName}|"></div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-3 fw-bold">Email Address:</div>
+                                    <div class="col-md-9" th:text="${profile.email}"></div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-3 fw-bold">Phone Number:</div>
+                                    <div class="col-md-9" th:text="${#strings.isEmpty(profile.phoneNumber) ? '-' : profile.phoneNumber}"></div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-3 fw-bold">Address:</div>
+                                    <div class="col-md-9" th:text="${#strings.isEmpty(profile.address) ? '-' : profile.address}"></div>
+                                </div>
+                                <div class="row mb-3" th:if="${profile.createdAt != null}">
+                                    <div class="col-md-3 fw-bold">Member Since:</div>
+                                    <div class="col-md-9" th:text="${#temporals.format(profile.createdAt, 'dd/MM/yyyy')}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted small">To update your details, please contact the library desk.</p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card mb-4">
+                            <div class="card-header bg-white">
+                                <i class="bi bi-person-badge me-1"></i> Student Account
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>Login:</strong> <span th:text="${username}"></span></p>
+                                <p class="mb-3"><strong>Account type:</strong> Student</p>
+                                <div class="p-3 bg-light border rounded">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Currently borrowed</span>
+                                        <strong th:text="${dashboardStats.currentlyBorrowed}"></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Overdue</span>
+                                        <strong th:text="${dashboardStats.overdueCount}"></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Total borrowed</span>
+                                        <strong th:text="${dashboardStats.totalBorrowed}"></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

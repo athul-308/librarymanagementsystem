@@ -1,0 +1,32 @@
+# Render Blueprint (render.yaml)
+# Deploys the Spring Boot app as a free web service. No Render Postgres:
+# free Render databases expire after 30 days, which caused startup crashes
+# ("connection attempt failed" in Hikari) once the database expired.
+#
+# Instead this service runs on an embedded SQLite FILE database
+# (SPRING_PROFILES_ACTIVE=sqlite, see librarymanagement/src/main/resources/application-sqlite.properties):
+#   - $0, nothing to provision, admin is seeded on first start (Admin / admin@123)
+#   - Data persists in ./library.db while the container filesystem lives
+#     (survives process restarts/spin-down wake); resets only on redeploy/manual restart
+#   - Fine for a free demo; re-add books/members after a redeploy
+#
+# For persistent free data later, use an external free Postgres (e.g. Neon):
+# remove SPRING_PROFILES_ACTIVE and set instead in the Render dashboard:
+#   SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/<db>
+#   SPRING_DATASOURCE_USERNAME=<user>
+#   SPRING_DATASOURCE_PASSWORD=<password>
+# (local Docker Compose already uses Postgres this way.)
+
+services:
+  - type: web
+    name: library-management-app
+    runtime: docker
+    region: oregon
+    plan: free
+    branch: main
+    dockerContext: librarymanagement
+    dockerfilePath: librarymanagement/Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: sqlite

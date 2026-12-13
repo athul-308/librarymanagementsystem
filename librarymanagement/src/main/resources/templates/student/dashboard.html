@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/student-layout :: head}"></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/student-layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/student-layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h2 class="mb-1">Welcome, <span th:text="${dashboardStats.memberName}">Student</span></h2>
+                        <p class="text-muted mb-0">Here's what's happening with your library books.</p>
+                    </div>
+                    <a th:href="@{/student/books}" class="btn btn-primary"><i class="bi bi-search me-1"></i> Browse Books</a>
+                </div>
+
+                <div th:if="${dashboardStats.overdueCount > 0}" class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    You have <strong th:text="${dashboardStats.overdueCount}">0</strong> overdue
+                    book(s). Please return them to the library as soon as possible.
+                </div>
+                <div th:if="${dashboardStats.overdueCount == 0 and dashboardStats.dueSoonCount > 0}" class="alert alert-warning" role="alert">
+                    <i class="bi bi-clock me-1"></i>
+                    <strong th:text="${dashboardStats.dueSoonCount}">0</strong> book(s) due within the next 3 days.
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Currently Borrowed</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.currentlyBorrowed}"></h2>
+                                    </div>
+                                    <i class="bi bi-journal-check fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Due Soon (3 days)</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.dueSoonCount}"></h2>
+                                    </div>
+                                    <i class="bi bi-clock fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card h-100 text-white" th:classappend="${dashboardStats.overdueCount > 0} ? 'bg-danger' : 'bg-secondary'">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Overdue</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.overdueCount}"></h2>
+                                    </div>
+                                    <i class="bi bi-exclamation-circle fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Total Borrowed</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.totalBorrowed}"></h2>
+                                    </div>
+                                    <i class="bi bi-book fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current loans -->
+                <div class="card mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-journal-check me-1"></i> Books You Currently Have</span>
+                        <a th:href="@{/student/my-borrowings(filter='current')}" class="btn btn-sm btn-outline-primary">View all</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-muted" th:if="${dashboardStats.currentBorrowings.isEmpty()}">
+                            You have no books on loan right now.
+                            <a th:href="@{/student/books}">Browse the catalogue</a> to find something to read.
+                        </div>
+                        <div class="table-responsive" th:if="${!dashboardStats.currentBorrowings.isEmpty()}">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Book Name</th>
+                                        <th>Book Code</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Fee</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="borrowing : ${dashboardStats.currentBorrowings}">
+                                        <td data-label="Book Name" th:text="${borrowing.bookName}"></td>
+                                        <td data-label="Book Code" th:text="${borrowing.bookCode}"></td>
+                                        <td data-label="Borrow Date" th:text="${#temporals.format(borrowing.borrowDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Due Date" th:text="${#temporals.format(borrowing.dueDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Fee" th:text="'Rs. ' + ${borrowing.totalFee}"></td>
+                                        <td data-label="Status">
+                                            <span th:if="${borrowing.overdue}" class="badge bg-danger">Overdue</span>
+                                            <span th:unless="${borrowing.overdue}" class="badge bg-warning text-dark">Borrowed</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-muted small mt-2" th:if="${!dashboardStats.currentBorrowings.isEmpty()}">
+                            Total fees for books on loan: <strong th:text="'Rs. ' + ${dashboardStats.totalFeesOnLoan}"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

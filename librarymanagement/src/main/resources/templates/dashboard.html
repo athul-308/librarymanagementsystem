@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}" ></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+            <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+         	<div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4">
+                <h2 class="mb-4">Dashboard</h2>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Total Members</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.totalMembers}"></h2>
+                                    </div>
+                                    <i class="bi bi-people fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Total Books</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.totalBooks}"></h2>
+                                    </div>
+                                    <i class="bi bi-book fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Top Performing Books</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.topPerformingBook}"></h2>
+                                    </div>
+                                    <i class="bi bi-trophy fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-secondary text-white h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title mb-0">Books Borrowed This Month</h6>
+                                        <h2 class="my-2" th:text="${dashboardStats.membersBorrowedThisMonth}"></h2>
+                                    </div>
+                                    <i class="bi bi-person-check fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Table -->
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <i class="bi bi-table me-1"></i>
+                        Recently Borrowed Books
+                    </div>
+                    <div class="card-body">
+                        <div class="text-muted" th:if="${borrowedBooks.isEmpty()}">No book found</div>
+                         <div class="table-responsive" th:if="${!borrowedBooks.isEmpty()}">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Book Name</th>
+                                        <th>Borrowed By</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                      <tr th:each="borrowing : ${borrowedBooks}">
+                                        <td data-label="ID" th:text="${borrowing.id}"></td>
+                                        <td data-label="Book Name" th:text="${borrowing.bookName}"></td>
+                                        <td data-label="Borrowed By" th:text="${borrowing.memberName}"></td>
+                                        <td data-label="Borrow Date" th:text="${#temporals.format(borrowing.borrowDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Due Date" th:text="${#temporals.format(borrowing.dueDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Status">
+                                            <span th:if="${borrowing.returned}" class="badge bg-success">Returned</span>
+                                            <span th:unless="${borrowing.returned}" class="badge bg-warning text-dark">Borrowed</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Sidebar Toggle Script -->
+    <script>
+        window.addEventListener('DOMContentLoaded', event => {
+            const sidebarToggle = document.body.querySelector('#sidebarToggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', event => {
+                    event.preventDefault();
+                    document.body.classList.toggle('sb-sidenav-toggled');
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

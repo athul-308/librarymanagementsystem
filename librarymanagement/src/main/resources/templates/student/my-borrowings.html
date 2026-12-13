@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/student-layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/student-layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/student-layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <h2 class="mb-1">My Borrowings</h2>
+                <p class="text-muted mb-4">Books you have borrowed, are due to return, or have already returned.</p>
+
+                <ul class="nav nav-pills mb-4">
+                    <li class="nav-item">
+                        <a th:href="@{/student/my-borrowings(filter='all')}" class="nav-link" th:classappend="${filter == 'all'} ? 'active'">All</a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/student/my-borrowings(filter='current')}" class="nav-link" th:classappend="${filter == 'current'} ? 'active'">Currently Borrowed</a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/student/my-borrowings(filter='overdue')}" class="nav-link" th:classappend="${filter == 'overdue'} ? 'active'">Overdue</a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/student/my-borrowings(filter='history')}" class="nav-link" th:classappend="${filter == 'history'} ? 'active'">History</a>
+                    </li>
+                </ul>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <i class="bi bi-journal-check me-1"></i> Your Borrowings
+                    </div>
+                    <div class="card-body">
+                        <div class="text-muted" th:if="${borrowings.content.isEmpty()}">
+                            <span th:if="${filter == 'overdue'}">You have no overdue books. Well done!</span>
+                            <span th:if="${filter == 'current'}">You have no books on loan right now.
+                                <a th:href="@{/student/books}">Browse the catalogue</a>.</span>
+                            <span th:if="${filter == 'history'}">You have no returned books in your history yet.</span>
+                            <span th:if="${filter == 'all'}">You have not borrowed any books yet.
+                                <a th:href="@{/student/books}">Browse the catalogue</a>.</span>
+                        </div>
+                        <div class="table-responsive" th:if="${!borrowings.content.isEmpty()}">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Book Name</th>
+                                        <th>Book Code</th>
+                                        <th>Author</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Returned Date</th>
+                                        <th>Fee</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="borrowing : ${borrowings.content}">
+                                        <td data-label="Book Name" th:text="${borrowing.bookName}"></td>
+                                        <td data-label="Book Code" th:text="${borrowing.bookCode}"></td>
+                                        <td data-label="Author" th:text="${borrowing.author}"></td>
+                                        <td data-label="Borrow Date" th:text="${#temporals.format(borrowing.borrowDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Due Date" th:text="${#temporals.format(borrowing.dueDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Returned Date" th:text="${borrowing.returnDate != null ? #temporals.format(borrowing.returnDate, 'dd/MM/yyyy') : '-'}"></td>
+                                        <td data-label="Fee" th:text="'Rs. ' + ${borrowing.totalFee}"></td>
+                                        <td data-label="Status">
+                                            <span th:if="${borrowing.returned}" class="badge bg-success">Returned</span>
+                                            <span th:if="${!borrowing.returned and borrowing.overdue}" class="badge bg-danger">Overdue</span>
+                                            <span th:if="${!borrowing.returned and !borrowing.overdue}" class="badge bg-warning text-dark">Borrowed</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <nav th:if="${borrowings.totalPages > 1}" aria-label="My borrowings pagination">
+                            <ul class="pagination justify-content-end">
+                                <li class="page-item" th:classappend="${borrowings.first} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/student/my-borrowings'(page=${borrowings.first ? 0 : borrowings.number - 1}, size=${borrowings.size}, filter=${filter})}">Previous</a>
+                                </li>
+                                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, borrowings.totalPages - 1)}"
+                                    th:classappend="${pageNum} == ${borrowings.number} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{'/student/my-borrowings'(page=${pageNum}, size=${borrowings.size}, filter=${filter})}" th:text="${pageNum + 1}"></a>
+                                </li>
+                                <li class="page-item" th:classappend="${borrowings.last} ? 'disabled'">
+                                    <a class="page-link" th:href="@{'/student/my-borrowings'(page=${borrowings.last ? borrowings.number : borrowings.number + 1}, size=${borrowings.size}, filter=${filter})}">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

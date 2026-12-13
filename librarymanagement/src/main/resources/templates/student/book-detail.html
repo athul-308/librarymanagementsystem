@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/student-layout :: head}"></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/student-layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/student-layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Book Details</h2>
+                    <a th:href="@{/student/books}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Catalogue</a>
+                </div>
+
+                <div th:if="${book.borrowedByMe}" class="alert alert-info" role="alert">
+                    <i class="bi bi-bookmark-check me-1"></i>
+                    You currently have this book on loan.
+                    <strong th:if="${book.myDueDate != null}">Due date: <span th:text="${#temporals.format(book.myDueDate, 'dd/MM/yyyy')}"></span></strong>
+                    <a th:href="@{/student/my-borrowings(filter='current')}" class="alert-link">View in My Borrowings</a>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <i class="bi bi-info-circle me-1"></i> Information
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Book Name:</div>
+                            <div class="col-md-9" th:text="${book.bookName}"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Author:</div>
+                            <div class="col-md-9" th:text="${book.author}"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Book Code:</div>
+                            <div class="col-md-9" th:text="${book.bookCode}"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Fee:</div>
+                            <div class="col-md-9" th:text="'Rs. ' + ${book.fee}"></div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Availability:</div>
+                            <div class="col-md-9">
+                                <span th:if="${book.borrowedByMe}" class="badge bg-info text-dark">Borrowed by you</span>
+                                <span th:if="${!book.borrowedByMe and book.available}" class="badge bg-success">Available</span>
+                                <span th:if="${!book.borrowedByMe and !book.available}" class="badge bg-warning text-dark">On loan</span>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Description:</div>
+                            <div class="col-md-9">
+                                <p th:if="${!#strings.isEmpty(book.description)}" th:text="${book.description}"></p>
+                                <p class="text-muted" th:if="${#strings.isEmpty(book.description)}">No description available.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-muted small">
+                    To borrow this book, please visit the library desk or contact the librarian.
+                </p>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}" ></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+          <div th:replace="~{fragments/layout :: sidebar}"></div>
+       
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+           <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="bg-primary text-white rounded-3 p-4 mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="mb-1">Borrowed Books</h2>
+                            <p class="mb-0 opacity-75">Track all borrowed books, members, and return dates.</p>
+                        </div>
+                        <a th:href="@{/borrowings/showBorrow}" class="btn btn-light text-primary fw-semibold"><i class="bi bi-plus-lg me-1"></i> Borrow Book</a>
+                    </div>
+                </div>
+                
+                <div th:if="${message}" class="alert alert-success text-center" role="alert" th:text="${message}"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <i class="bi bi-table me-1"></i> Borrowed Books
+                    </div>
+                    <div class="card-body">
+                    	<div class="text-muted" th:if="${borrowedBooks.content.isEmpty()}">No borrowed books found</div>
+                         <div class="table-responsive" th:if="${!borrowedBooks.content.isEmpty()}">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Book Name</th>
+                                        <th>Book Code</th>
+                                        <th>Borrowed By</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                      <tr th:each="borrowing : ${borrowedBooks.content}">
+                                        <td data-label="ID" th:text="${borrowing.id}"></td>
+                                        <td data-label="Book Name" th:text="${borrowing.bookName}"></td>
+                                        <td data-label="Book Code" th:text="${borrowing.bookCode}"></td>
+                                        <td data-label="Borrowed By" th:text="${borrowing.memberName}"></td>
+                                        <td data-label="Borrow Date" th:text="${#temporals.format(borrowing.borrowDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Due Date" th:text="${#temporals.format(borrowing.dueDate, 'dd/MM/yyyy')}"></td>
+                                        <td data-label="Status">
+                                            <span th:if="${borrowing.returned}" class="badge bg-success">Returned</span>
+                                            <span th:unless="${borrowing.returned}" class="badge bg-warning text-dark">Borrowed</span>
+                                        </td>
+                                        <td data-label="Actions">
+                                            <a th:href="@{/borrowings/getMemberBorrowingDetails/{id}(id=${borrowing.memberId}, source='borrowings')}" class="btn btn-sm btn-info text-white" title="View Member"><i class="bi bi-eye"></i></a>
+                                            <a th:if="${!borrowing.returned}" th:href="@{/borrowings/return/{id}(id=${borrowing.id})}" class="btn btn-sm btn-success ms-1" title="Return"><i class="bi bi-check2-circle"></i></a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <nav aria-label="Book pagination">
+						    <ul class="pagination justify-content-end">
+						
+						        <!-- Previous -->
+						        <li class="page-item" th:classappend="${borrowedBooks.first} ? 'disabled'">
+						            <a class="page-link" th:href="@{'/borrowings/borrowingList'(page=${borrowedBooks.first ? 0 : borrowedBooks.number -1}, size=${borrowedBooks.size})}">Previous</a>
+						        </li>
+						
+						        <!-- Page numbers -->
+						        <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, borrowedBooks.totalPages-1)}" 
+						        		th:classappend="${pageNum} == ${borrowedBooks.number} ? 'active' : ''">
+						            <a class="page-link" th:href="@{'/borrowings/borrowingList'(page=${pageNum}, size=${borrowedBooks.size})}" th:text="${pageNum + 1}"></a>
+						        </li>
+						
+						        <!-- Next -->
+						        <li class="page-item" th:classappend="${borrowedBooks.last} ? 'disabled'">
+						            <a class="page-link" th:href="@{'/borrowings/borrowingList'(page=${borrowedBooks.last ? borrowedBooks.number : borrowedBooks.number + 1}, size=${borrowedBooks.size})}">Next</a>
+						        </li>
+						
+						    </ul>
+						</nav>
+                    </div>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

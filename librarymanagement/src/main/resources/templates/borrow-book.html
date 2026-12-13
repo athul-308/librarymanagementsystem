@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}" ></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+              <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="bg-primary text-white rounded-3 p-4 mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="mb-1">Borrow Book</h2>
+                        </div>
+                        <a th:href="@{/book/list}" class="btn btn-light text-primary fw-semibold"><i class="bi bi-arrow-left me-1"></i> Back to Books</a>
+                    </div>
+                </div>
+
+				<form th:action="@{/borrowings/borrowBook}" th:object="${borrowingDto}" method="post">
+                <div class="row g-4">
+                    <!-- Left: Book selection -->
+                    <div class="col-lg-8">
+                        <div class="card h-100">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-list-check me-1"></i> Book Selection</span>
+                                <span class="text-muted small">Multi-select allowed</span>
+                            </div>
+                            <div class="card-body">
+                            	<div class="invalid-feedback"
+		                                 th:if="${#fields.hasErrors('bookIds')}"
+		                                 th:errors="*{bookIds}">
+		                         </div>
+		                                
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 60px;">Select</th>
+                                                <th>Book Name</th>
+                                                <th class="text-end">Fee</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="book : ${bookList}">
+                                                <td data-label="Select">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input book-checkbox" type="checkbox"
+                                                           th:field="*{bookIds}" 
+                                                           th:value="${book.id}"
+                                                           th:id="|book-${book.id}|"
+                                                           th:data-fee="${book.fee}"
+                                                           th:data-name="${book.bookName}">
+                                                    </div>
+                                                </td>
+                                                <td data-label="Book Name" 
+                                                		th:for="|book-${book.id}|"
+                                                       th:text="${book.bookName}"></td>
+                                                <td data-label="Fee" class="text-end"
+                                                	 th:text="${'Rs.' + #numbers.formatDecimal(book.fee, 1, 'COMMA', 2, 'POINT')}"
+                                                ></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right: Member details and total -->
+                    <div class="col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-white">
+                                <i class="bi bi-person-check me-1"></i> Member & Summary
+                            </div>
+                            <div class="card-body d-flex flex-column gap-3">
+                                <div>
+                                    <label for="memberSelect" class="form-label">Select Member</label>
+                                    <select id="memberSelect" class="form-select mb-2" 
+                                    	th:field="*{memberId}"
+                                    	th:classappend="${#fields.hasErrors('memberId')} ? 'is-invalid' : ''">
+                                        <option value="" selected>Select a member</option>
+                                        <option th:each="member : ${memberList}"
+                                                th:value="${member.id}"
+                                                th:data-name="${member.firstName + ' ' + member.lastName}"
+                                                th:data-email="${member.email}"
+                                                th:text="${member.firstName + ' ' + member.lastName + ' (' + member.email + ')'}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback"
+		                                 th:if="${#fields.hasErrors('memberId')}"
+		                                 th:errors="*{memberId}">
+		                         	</div>
+                                    <div class="p-3 bg-light border rounded">
+                                        <div class="text-muted small">Selected Member</div>
+                                        <div class="fw-semibold mb-0" id="selectedMember"></div>
+                                        <div class="small text-muted" id="selectedEmail"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-light border rounded">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Books Selected</span>
+                                        <strong id="selectedBookCount"></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Total Fee</span>
+                                        <strong class="text-primary" id="totalfees"></strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-muted small mb-1">Selected Books</div>
+                                    <ul class="mb-3" id="selectedBooks">
+                                        <li>No book selected</li>
+                                    </ul>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-secondary flex-grow-1"><i class="bi bi-arrow-left me-1"></i> Cancel</button>
+                                        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-check2-circle me-1"></i> Borrow</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </form>
+            </div>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+    
+    <script th:inline="javascript">
+    
+    	const checkboxes = document.querySelectorAll(".book-checkbox");
+    	const selectedBookCount = document.getElementById("selectedBookCount");
+    	const totalfees = document.getElementById("totalfees");
+    	const selectedBooks = document.getElementById("selectedBooks");
+    	const selectedMember  = document.getElementById("selectedMember");
+    	const selectedEmail = document.getElementById("selectedEmail");
+    	const memberSelect = document.getElementById("memberSelect");
+    	
+    	function updateSummary() {
+    		let selected = [];
+        	let total = 0;
+        	checkboxes.forEach(cb => {
+        		if(cb.checked) {
+        			selected.push({
+        				name: cb.dataset.name,
+        				fee: cb.dataset.fee
+        			})
+        			
+        			const fee = parseFloat(cb.dataset.fee || "0")
+        			total = total + fee;
+        		}
+        		
+        	});
+        	
+        	selectedBookCount.textContent = selected.length.toString();
+        	totalfees.textContent = "Rs."+ total;
+        	
+        	selectedBooks.innerHTML = "";
+        	if(selected.length == 0) {
+        		selectedBooks.innerHTML = "<li>No book selected</li>";
+        	} else {
+        		selected.forEach(item => {
+        			const li = document.createElement("li");
+        			li.textContent = `${item.name} Rs.${item.fee}`
+        			selectedBooks.appendChild(li);
+        		});
+        	}
+    	}
+    	
+    	function updateMember() {
+    		const libraryValues = memberSelect && memberSelect.value ? memberSelect.options[memberSelect.selectedIndex] : null;
+    		selectedMember.textContent = libraryValues ? libraryValues.dataset.name : '';
+    		selectedEmail.textContent = libraryValues ? libraryValues.dataset.email : '';
+    	}
+    	
+    	
+    	document.addEventListener("DOMContentLoaded", () => {
+    		checkboxes.forEach(cb => cb.addEventListener("change", updateSummary))
+    		
+    		if(memberSelect) {
+    			memberSelect.addEventListener("change", updateMember)
+    		}
+    	});
+    	
+    	
+
+    	
+    	
+    	
+    	
+    </script>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+</body>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}" ></head>
+
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="bg-primary text-white rounded-3 p-4 mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="mb-1">Borrowing Details</h2>
+                            <p class="mb-0 opacity-75">Overview of books, fees, and member information.</p>
+                        </div>
+                        <a th:href="${source == 'dashboard'} ? @{/dashboard} : @{/borrowings/borrowingList}" 
+                        class="btn btn-light text-primary fw-semibold" th:text="${source == 'dashboard'} ? 'Back to Dashboard' : 'Back to Borrowed Books'">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Borrowed Books</a>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Section 1 + 3: Member info and summary -->
+                    <div class="col-lg-4">
+                        <div class="card h-100 mb-3 mb-lg-4">
+                            <div class="card-header bg-white">
+                                <i class="bi bi-person-badge me-1"></i> Member Information
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-2"><strong>Name:</strong><span th:text="${borrowingSummaryDTO.memberName}"></span> </p>
+                                <p class="mb-2"><strong>Email:</strong> <span th:text="${borrowingSummaryDTO.email}"></span> </p>
+                                <div class="p-3 bg-light border rounded">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Total Books</span>
+                                        <strong th:text="${borrowingSummaryDTO.bookCount}"></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Total Fee</span>
+                                        Rs.<strong th:text="${borrowingSummaryDTO.totalFee}"></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Books table -->
+                    <div class="col-lg-8">
+                        <div class="card h-100">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-journal-check me-1"></i> Borrowed Books</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Book Name</th>
+                                                <th>Description</th>
+                                                <th class="text-end">Fee</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr th:each="book : ${borrowingSummaryDTO.bookList}">
+                                                <td data-label="Book Name" th:text="${book.bookName}"></td>
+                                                <td data-label="Description" th:text="${book.description}"></td>
+                                                <td data-label="Fee" class="text-end" th:text="${book.fee}"></td>
+                                            </tr>
+                                     
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+    </div>
+
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>

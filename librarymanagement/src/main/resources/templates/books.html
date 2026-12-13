@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}" ></head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+         	<div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Books</h2>
+                    <a th:href="@{/book/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add New
+                        Book</a>
+                </div>
+                
+                 <div th:if="${message}" class="alert alert-success text-center" role="alert" th:text="${message}"></div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <i class="bi bi-table me-1"></i> Book List
+                    </div>
+                    <div class="card-body">
+                    	<div class="text-muted" th:if="${books.content.isEmpty()}">No book found</div>
+                        <div class="table-responsive" th:if="${!books.content.isEmpty()}">
+                            <table class="table table-hover table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Book Name</th>
+										<th>Book Code</th>
+										<th>Book Fees</th>
+                                        <th>Author</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="book : ${books.content}">
+                                        <td data-label="ID" th:text="${book.id}"></td>
+                                        <td data-label="Book Name" th:text="${book.bookName}"></td>
+										<td data-label="Couse Code" th:text="${book.bookCode}">ICS</td>
+										<td data-label="Couse Fees" th:text="${book.fee}">Rs.3999</td>
+                                        <td data-label="Author" th:text="${book.author}">John Doe</td>
+                                        
+                                        <td data-label="Actions">
+                                            <a th:href="@{'/book/' + ${book.id}}" class="btn btn-sm btn-info text-white me-1"
+                                                title="View"><i class="bi bi-eye"></i></a>
+                                            <a th:href="@{/book/{id}/edit(id=${book.id})}" class="btn btn-sm btn-warning text-white me-1"
+                                                title="Edit"><i class="bi bi-pencil"></i></a>
+                                        </td>
+                                    </tr>
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                      
+                        <nav th:if="${books.totalPages > 1}" aria-label="Book pagination">
+						    <ul class="pagination justify-content-end">
+						
+						        <!-- Previous -->
+						        <li class="page-item" th:classappend="${books.first} ? 'disabled'">
+						            <a class="page-link" th:href="@{'/book/list'(page=${books.number > 0 ? books.number-1 : 0}, size=${books.size})}">Previous</a>
+						        </li>
+						
+						        <!-- Page numbers -->
+						        <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, books.totalPages-1)}"
+						        		th:classappend="${pageNum} == ${books.number} ? 'active' : ''">
+						            <a class="page-link" th:href="@{'/book/list'(page=${pageNum}, size=${books.size})}" th:text="${pageNum + 1}"></a>
+						        </li>
+						
+						
+						        <!-- Next -->
+						        <li class="page-item" th:classappend="${books.last} ? 'disabled'">
+						            <a class="page-link" th:href="@{'/book/list'(page=${books.last ? books.number : books.number+1}, size=${books.size})}">Next</a>
+						        </li>
+						
+						    </ul>
+						</nav>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </div>
+        
+        
+        
+        
+        
+    </div>
+   <div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+
+</html>
